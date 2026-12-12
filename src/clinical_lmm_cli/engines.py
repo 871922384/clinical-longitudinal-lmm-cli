@@ -21,7 +21,7 @@ ENGINES = [
         "summary": "Cluster-RCT power and cluster counts for continuous and binary endpoints (Eldridge 2006, t df 2k-2)",
         "inputs": ["icc", "mean cluster size", "CV", "effect size", "alpha", "power"],
         "outputs": ["clusters_per_arm", "power", "design_effect", "total_n", "effective_n", "df"],
-        "r_reference": "base R pt() with noncentral t; clusterPower::cpa.design compatible formula",
+        "r_reference": "base R pt() with noncentral t and 2k - 2 df (Eldridge, Ashby & Kerry 2006)",
     },
     {
         "name": "lmm",

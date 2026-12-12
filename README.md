@@ -145,7 +145,7 @@ power  = P(T < -t_crit) + P(T > t_crit)
 Binary endpoints replace the variance with `p0(1-p0) + p1(1-p1)`. Solving for
 `k` is an integer search that recomputes the t critical value at each candidate,
 so small cluster counts are not over-stated. This matches Eldridge, Ashby &
-Kerry (2006) and the classical `clusterPower` formula.
+Kerry (2006).
 
 ### Random-intercept LMM
 
@@ -240,8 +240,8 @@ python scripts/compare_r.py --write
 - `--json` emits a stable, quantised document (12 significant digits, non-finite
   values become `null`). The same input produces byte-identical output on
   Linux and macOS.
-- `--r-code` prints the `nlme::lme`, `lme4::lmer`, base-R ANOVA, ICC, and
-  `clusterPower` equivalent scripts, using the exact formula and data path.
+- `--r-code` prints the `nlme::lme`, `lme4::lmer`, base-R ANOVA and ICC
+  equivalents, using the exact formula and data path.
 - SVG coordinates are rounded to two decimals and element order is fixed;
   `scripts/build_gallery.py` reproduces `gallery/` byte for byte.
 
