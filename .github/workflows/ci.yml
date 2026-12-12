@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Gallery is deterministic
+        run: |
+          python scripts/build_gallery.py
+          git diff --exit-code -- gallery
+
+      - name: JSON and SVG are byte-stable across restarts
+        run: |
+          python -m clinical_lmm_cli lmm \
+            --input examples/trial_longitudinal_synthetic.csv \
+            --formula "outcome ~ arm + time + arm:time + baseline" \
+            --cluster cluster --json > /tmp/a.json
+          python -m clinical_lmm_cli lmm \
+            --input examples/trial_longitudinal_synthetic.csv \
+            --formula "outcome ~ arm + time + arm:time + baseline" \
+            --cluster cluster --json > /tmp/b.json
+          cmp /tmp/a.json /tmp/b.json
+
+      - name: Build wheel
+        if: matrix.python-version == '3.12'
+        run: |
+          python -m pip install build
+          python -m build --wheel
+
+      - name: Install wheel in a fresh venv and smoke-test the CLI
+        if: matrix.python-version == '3.12'
+        run: |
+          python -m venv /tmp/wheel-venv
+          /tmp/wheel-venv/bin/python -m pip install dist/*.whl
+          /tmp/wheel-venv/bin/clinical-lmm --version
+          /tmp/wheel-venv/bin/clinical-lmm engines --json > /tmp/engines.json
+          head -n 6 /tmp/engines.json
+          /tmp/wheel-venv/bin/clinical-lmm icc \
+            --input examples/cluster_cross_sectional_synthetic.csv \
+            --value value --cluster cluster --json > /tmp/icc.json
+          head -n 8 /tmp/icc.json
+          /tmp/wheel-venv/bin/clinical-lmm lmm \
+            --input examples/trial_longitudinal_synthetic.csv \
+            --formula "outcome ~ arm + time + arm:time + baseline" \
+            --cluster cluster > /tmp/lmm.txt
+          head -n 12 /tmp/lmm.txt
+
+  r-crosscheck:
+    name: R 4.6.1 cross-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.6.1"
+
+      - name: Install R packages
+        run: Rscript -e 'install.packages(c("jsonlite", "car"), repos = "https://cloud.r-project.org")'
+
+      - name: Install Python package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+
+      - name: Recompute R reference
+        run: Rscript examples/r_cross_check.R /tmp/r_crosscheck.json
+
+      - name: Compare Python against live R
+        run: python scripts/compare_r.py --ref /tmp/r_crosscheck.json
+
+      - name: R cross-check unit tests
+        run: python -m unittest discover -s tests -v -p 'test_r_crosscheck.py'

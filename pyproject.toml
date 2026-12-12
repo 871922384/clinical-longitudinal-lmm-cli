@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clinical-longitudinal-lmm-cli"
+version = "1.0.0"
+description = "Zero-dependency longitudinal, cluster-trial and repeated-measures statistics for clinical research, checked against R 4.6.1"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Rex", email = "871922384@qq.com" }]
+keywords = [
+  "longitudinal data",
+  "linear mixed model",
+  "intraclass correlation",
+  "cluster randomized trial",
+  "repeated measures ANOVA",
+  "Greenhouse-Geisser",
+  "Huynh-Feldt",
+  "design effect",
+  "biostatistics",
+  "R parity",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://jikeyan.cn/en/"
+Repository = "https://github.com/871922384/clinical-longitudinal-lmm-cli"
+Issues = "https://github.com/871922384/clinical-longitudinal-lmm-cli/issues"
+Changelog = "https://github.com/871922384/clinical-longitudinal-lmm-cli/releases"
+
+[project.scripts]
+clinical-lmm = "clinical_lmm_cli.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+clinical_lmm_cli = ["py.typed"]
